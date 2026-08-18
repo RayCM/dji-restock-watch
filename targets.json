@@ -1,0 +1,22 @@
+[
+  {
+    "id": "dji-black",
+    "source": "dji",
+    "label": "DJI官方・標準套裝(黑)",
+    "url": "https://store.dji.com/tw/product/osmo-pocket-4p",
+    "skuTitle": "Osmo Pocket 4P 標準套裝"
+  },
+  {
+    "id": "dji-white",
+    "source": "dji",
+    "label": "DJI官方・標準套裝(珠光白)",
+    "url": "https://store.dji.com/tw/product/osmo-pocket-4p",
+    "skuTitle": "Osmo Pocket 4P 標準套裝（珠光白）"
+  },
+  {
+    "id": "pchome-std",
+    "source": "pchome",
+    "label": "PChome・標準套裝",
+    "prodId": "DGCF6H-A900K53U9"
+  }
+]
