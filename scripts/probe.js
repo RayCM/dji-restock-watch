@@ -82,7 +82,9 @@ jobs.reduce(function (chain, job) {
       // 必須命中檢查：200 不代表內容是對的，見上方 REQUIRED_MARKERS 的註解。
       if (!job.optional) {
         (REQUIRED_MARKERS[job.source] || []).forEach(function (m) {
-          if (hitCounts[m] === 0) {
+          // 用 !> 0 而不是 === 0：若某個必須命中的關鍵字忘了加進 MARKERS，
+          // hitCounts[m] 會是 undefined，用 === 0 比對會靜靜放行，防線就形同虛設。
+          if (!(hitCounts[m] > 0)) {
             console.log('  [必須命中檢查失敗] ' + job.source + ' 抓到 HTTP 200，' +
                         '但關鍵字「' + m + '」命中 0 次，判定失敗');
             failed = true;
