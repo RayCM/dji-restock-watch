@@ -18,5 +18,11 @@
     "source": "pchome",
     "label": "PChome・標準套裝",
     "prodId": "DGCF6H-A900K53U9"
+  },
+  {
+    "id": "momo-std",
+    "source": "momo",
+    "label": "momo・標準套裝(組合包)",
+    "iCode": "15508707"
   }
 ]
