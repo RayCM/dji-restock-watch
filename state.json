@@ -1,6 +1,31 @@
 {
-  "lastRunDate": null,
-  "quota": { "month": null, "sent": 0 },
+  "lastRunDate": "2026-08-18",
+  "quota": {
+    "month": "2026-08",
+    "sent": 0
+  },
   "lastErrorNotifiedAt": null,
-  "targets": {}
+  "targets": {
+    "dji-black": {
+      "status": "out",
+      "since": "2026-08-18T08:19:25.060Z",
+      "notifiedAt": null,
+      "notifyCount": 0,
+      "failStreak": 0
+    },
+    "dji-white": {
+      "status": "out",
+      "since": "2026-08-18T08:19:25.060Z",
+      "notifiedAt": null,
+      "notifyCount": 0,
+      "failStreak": 0
+    },
+    "pchome-std": {
+      "status": "out",
+      "since": "2026-08-18T08:19:25.060Z",
+      "notifiedAt": null,
+      "notifyCount": 0,
+      "failStreak": 0
+    }
+  }
 }
