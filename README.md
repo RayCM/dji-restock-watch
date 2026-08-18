@@ -7,12 +7,45 @@
 
 ## 設定
 
-需要兩個 repo secrets：`LINE_CHANNEL_TOKEN`、`LINE_USER_ID`。取得方式見下方。
+需要兩個 repo secrets：`LINE_CHANNEL_TOKEN`、`LINE_USER_ID`。
+
+1. 到 https://developers.line.biz/console/ 建一個 Provider，再建一個 **Messaging API** channel
+2. **Messaging API** 分頁 → `Channel access token (long-lived)` 按 **Issue** → 這是 `LINE_CHANNEL_TOKEN`
+3. **Basic settings** 分頁最底 → 複製 **Your user ID**（`U` 開頭）→ 這是 `LINE_USER_ID`
+4. **用手機掃 Messaging API 分頁上的 QR code，把這個官方帳號加為好友**
+5. 同一頁把 **Auto-reply messages 關掉**（否則你每次回訊息它都會自動回你）
+6. 兩個值填進 repo 的 Actions secrets
+
+**第 4 步是最常見的卡關點**：沒加好友時 push 會回 403，而錯誤訊息不會告訴你原因。
+
+容易拿錯的值：`Channel ID` 和 `Channel secret` 都用不到，但 Channel ID 長得很像 user ID。
+
+### 設定完務必驗證一次
+
+到 Actions 頁面手動觸發 **test-push** workflow，然後確認手機真的收到訊息。
+
+這一步不能省：`notify.push()` 在正常運作中永遠不會被呼叫——它第一次執行的時刻就是
+補貨當下，屆時才發現 token 錯或沒加好友，那則通知就永遠丟失了。
+
+注意 LINE 的一個行為：**若你封鎖了這個官方帳號，push 仍然回 200**。所以「workflow 綠燈」
+不等於「訊息送達」，一定要用手機確認。
 
 ## 本機執行
 
     node src/main.js --dry-run    # 真的連網抓一次，印出現況，不推播不寫檔
     sh tests/run-all.sh           # 跑全部測試，不連網
+
+## 運作方式
+
+- `watch` workflow 每 10 分鐘跑一次（GitHub 尖峰時段實際會延遲 5–15 分鐘）
+- 缺貨→有貨時推播；持續有貨每 60 分鐘再提醒一次，同一波最多 5 次；售罄也推一則
+- 抓取失敗一律降級成 `unknown`（維持前一狀態、不推播），連續 4 次才推「抓取異常」告警
+- LINE 免費方案 200 則/月，超額是**發送失敗**不是扣款，所以本月推超過 180 則後只保留到貨通知
+
+## 已知極限
+
+10 分鐘輪詢**擋不住秒殺**。這支程式真正能贏的是「補貨後掛著幾小時沒人發現」的情況。
+請同時訂閱 DJI 官方商城的到貨通知 email 當第二道保險，兩者互補。
 
 ## 停用
 
