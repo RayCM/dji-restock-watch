@@ -1,0 +1,20 @@
+name: probe-dji-variants
+
+# 【調查用臨時 workflow，非正式監控流程】
+# 用來確認 DJI /tw/ 站在 GitHub Actions（美國機房 IP）下，能否透過 DJI 自己
+# 核發的 locale cookie（region=TW / lang=zh-TW）取得，而不是被轉址到不存在
+# 此 SKU 的無國碼頁面。見 scripts/probe-dji-variants.js 開頭註解。
+# 有結論後可以整支刪除。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe-dji-variants:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/probe-dji-variants.js
