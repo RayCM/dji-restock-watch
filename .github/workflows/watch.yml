@@ -1,0 +1,49 @@
+name: watch
+
+on:
+  schedule:
+    # 每 10 分鐘。GitHub 共用 runner 在尖峰時段會延遲 5–15 分鐘，屬正常現象。
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  # 延遲的排程可能與下一輪重疊，兩個 run 同時 push state.json 會 non-fast-forward 失敗。
+  # cancel-in-progress 必須是 false：寧可排隊，不要砍掉正在推播的那一輪。
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # 第二道保險：程式內每個請求已有 15 秒硬上限、且多個目標並行抓取，
+    # 正常一輪只要幾秒。這裡再擋一次整個 job 卡住的情況。
+    # 注意這只止血不治本——job 被砍掉一樣不會寫 state、不會累加 failStreak，
+    # 所以程式內的 deadline 才是主要防線。
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 檢查庫存
+        env:
+          LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: node src/main.js
+
+      - name: 寫回狀態
+        run: |
+          if git diff --quiet -- state.json; then
+            echo "狀態未變，不 commit"
+          else
+            git config user.name  "restock-bot"
+            git config user.email "restock-bot@users.noreply.github.com"
+            git add state.json
+            git commit -F .commit-msg.txt
+            git push
+          fi
