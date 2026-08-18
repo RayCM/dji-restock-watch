@@ -1,0 +1,29 @@
+name: test-push
+
+# 手動驗證 LINE 推播管道是否暢通。
+#
+# 為什麼需要這個入口：正常運作下 notify.push() 永遠不會被呼叫——它第一次執行的
+# 時刻就是補貨當下。若屆時才發現 token 填錯（400）或忘了用手機加官方帳號好友
+# （403），那則通知就永遠丟失了，而你只會收到一封容易被埋掉的 Actions 失敗信。
+#
+# 上線前務必跑一次並確認手機真的收到訊息。日後也可以用它確認 token 是否仍有效。
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 送出測試訊息
+        env:
+          LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: node src/main.js --test-push
