@@ -34,6 +34,13 @@ function parse(jsonp, target) {
   if (UNAVAILABLE.indexOf(bt) >= 0) {
     return { status: 'out', price: price };
   }
+  // ForSale 但 SaleStatus／Qty 沒跟上，正是補貨瞬間最可能出現的中間態。
+  // 判定保守回 unknown 是對的，但 reason 不能寫「未知的 ButtonType」——
+  // 那會叫你去查一個不存在的問題。
+  if (BUYABLE.indexOf(bt) >= 0) {
+    return { status: 'unknown', price: price,
+             reason: 'ForSale 但 SaleStatus=' + row.SaleStatus + ' Qty=' + row.Qty };
+  }
   // 沒看過的值一律 unknown。猜錯的代價是到貨當天靜音，寧可讓 failStreak 告警叫我。
   return { status: 'unknown', reason: '未知的 ButtonType: ' + bt };
 }

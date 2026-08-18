@@ -13,6 +13,28 @@ var COMMIT_MSG_PATH = path.join(ROOT, '.commit-msg.txt');
 
 var dryRun = process.argv.indexOf('--dry-run') >= 0;
 
+// --test-push：只送一則測試訊息就結束。
+// LINE 推播是整支程式唯一在正常運作中永遠不會被執行的路徑——它第一次跑的時刻
+// 就是補貨當下，屆時才發現 token 填錯或忘了加官方帳號好友（403），通知就丟了。
+// 上線前務必用這個旗標實際收到一則訊息，否則這支程式不能算能用。
+if (process.argv.indexOf('--test-push') >= 0) {
+  var testToken = process.env.LINE_CHANNEL_TOKEN;
+  var testUserId = process.env.LINE_USER_ID;
+  if (!testToken || !testUserId) {
+    console.error('缺少 LINE_CHANNEL_TOKEN 或 LINE_USER_ID');
+    process.exit(1);
+  }
+  require('./notify').push(testToken, testUserId,
+    '✅ dji-restock-watch 推播測試。收到這則代表 token、user id、好友關係都正確。')
+    .then(function () { console.log('推播測試成功，請確認手機收到訊息'); })
+    .catch(function (e) {
+      // 403 幾乎都是「還沒用手機把這個官方帳號加為好友」
+      console.error(e.message);
+      process.exit(1);
+    });
+  return;
+}
+
 var PARSERS = {
   dji: require('./sources/dji'),
   pchome: require('./sources/pchome'),

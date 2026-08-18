@@ -50,9 +50,14 @@ function parse(html, target) {
   var variants = state.products.variants;
   for (var i = 0; i < variants.length; i++) {
     var v = variants[i];
-    // 必須完全相等，不可用 indexOf：「…標準套裝」是「…標準套裝（珠光白）」的前綴，
-    // 用包含比對會讓黑色 target 誤中白色 SKU，兩者狀態永遠一致，等於白監控一個。
-    if (v && v.title === target.skuTitle) {
+    // 兩個條件都不能少：
+    // 1. type === 'Sku'：variants 陣列尾端混了跨售商品卡片（欄位形狀不同、沒有
+    //    productId），它們帶的是「別的商品頁」的狀態且恆為 on_sale。實測
+    //    「Osmo Pocket 4 標準套裝」在同一個陣列裡出現兩次，證明同名重複是常態。
+    //    不濾掉的話，DJI 哪天把 4P 也放進跨售清單就會讀到一張永遠有貨的卡片 → 誤報。
+    // 2. 標題完全相等，不可用 indexOf：「…標準套裝」是「…標準套裝（珠光白）」的
+    //    前綴，包含比對會讓黑色 target 誤中白色 SKU，兩者狀態永遠一致。
+    if (v && v.type === 'Sku' && v.title === target.skuTitle) {
       var code = v.status && v.status.code;
       if (code === 'on_sale') {
         return { status: 'in', title: v.title, price: v.price };

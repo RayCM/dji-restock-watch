@@ -89,7 +89,10 @@ function step(prev, targets, results, now) {
     var r = results[target.id] || { status: 'unknown' };
 
     if (r.status === 'unknown') {
-      t.failStreak = t.failStreak + 1;
+      // 封頂在告警門檻：再往上加沒有任何用途，只會讓 state 每輪都變，
+      // 於是 workflow 每 10 分鐘 commit 一次（144 筆/天）——而那正好發生在
+      // 解析器壞掉、你最需要翻 git log 除錯的時候，歷史卻被洗掉。
+      if (t.failStreak < FAIL_STREAK_ALERT) { t.failStreak = t.failStreak + 1; }
       if (t.failStreak >= FAIL_STREAK_ALERT) { anyFailAlert = true; }
       s.targets[target.id] = t;
       continue;

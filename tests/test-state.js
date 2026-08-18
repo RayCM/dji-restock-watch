@@ -170,4 +170,39 @@ h.test('推播訊息用台北時間，不是 UTC', function () {
   h.assert.ok(out.message.indexOf('08:00 偵測') >= 0, '應為台北 08:00，實際訊息：' + out.message);
 });
 
+h.test('到貨訊息必須帶連結', function () {
+  // 半夜三點被叫醒、庫存可能只有個位數，訊息裡沒有連結等於叫人自己去搜尋。
+  // 這條測試原本不存在，PChome 少了 url 欄位的缺陷就是從這個洞漏過去的。
+  var targets = [{ id: 'a', label: 'A店・標準套裝', source: 'dji', url: 'https://example.com/p' }];
+  var out = state.step(state.empty(), targets, { a: { status: 'in' } }, T0);
+  h.assert.ok(out.message.indexOf('https://example.com/p') >= 0, '實際訊息：' + out.message);
+});
+
+h.test('連續抓取失敗時 state 不可每輪都變', function () {
+  // failStreak 若無上限成長，state 每輪都變 → workflow 每 10 分鐘 commit 一次
+  // （144 筆/天），而那正好發生在解析器壞掉、你最需要翻 git log 除錯的時候。
+  var s = state.step(fresh(), TARGETS, { a: { status: 'out' } }, T0).state;
+  var minute = 0;
+  var i;
+  for (i = 0; i < 6; i++) {
+    minute += 10;
+    s = state.step(s, TARGETS, { a: { status: 'unknown' } }, at(minute)).state;
+  }
+  var before = JSON.stringify(s);
+  var after = JSON.stringify(state.step(s, TARGETS, { a: { status: 'unknown' } }, at(minute + 10)).state);
+  h.assert.strictEqual(before, after, 'failStreak 已達告警門檻後不應再改變 state');
+});
+
+h.test('failStreak 封頂後仍能觸發告警（24 小時冷卻到期時）', function () {
+  var s = fresh();
+  var minute = 0;
+  var i;
+  var last = null;
+  for (i = 0; i < 4; i++) { minute += 10; last = state.step(s, TARGETS, { a: { status: 'unknown' } }, at(minute)); s = last.state; }
+  h.assert.ok(last.message, '第一次告警');
+  // 24 小時後再壞一次，仍要告警
+  var next = state.step(s, TARGETS, { a: { status: 'unknown' } }, at(minute + 24 * 60 + 10));
+  h.assert.ok(next.message, '冷卻到期後應再次告警');
+});
+
 h.done('test-state');
