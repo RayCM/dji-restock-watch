@@ -2,7 +2,7 @@
   "lastRunDate": "2026-08-21",
   "quota": {
     "month": "2026-08",
-    "sent": 3
+    "sent": 4
   },
   "lastErrorNotifiedAt": null,
   "targets": {
@@ -23,8 +23,8 @@
     "pchome-std": {
       "status": "in",
       "since": "2026-08-21T05:43:08.566Z",
-      "notifiedAt": "2026-08-21T05:43:08.566Z",
-      "notifyCount": 1,
+      "notifiedAt": "2026-08-21T06:59:58.169Z",
+      "notifyCount": 2,
       "failStreak": 0
     }
   }
